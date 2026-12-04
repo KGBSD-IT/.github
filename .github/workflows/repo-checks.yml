@@ -1,0 +1,52 @@
+# Reusable KGBSD-IT repository checks. Call it from each repository:
+#
+#   jobs:
+#     checks:
+#       uses: KGBSD-IT/.github/.github/workflows/repo-checks.yml@main
+#       with:
+#         require: README.md AGENTS.md CLAUDE.md
+#
+# Read-only: no secrets, no write permissions, credentials not persisted.
+name: repo-checks
+on:
+  workflow_call:
+    inputs:
+      require:
+        description: Space-separated files that must exist
+        type: string
+        default: README.md AGENTS.md CLAUDE.md
+      checks-ref:
+        description: Ref of KGBSD-IT/.github to take the check script from
+        type: string
+        default: main
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out shared checks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: KGBSD-IT/.github
+          ref: ${{ inputs.checks-ref }}
+          path: .kgbsd-checks
+          persist-credentials: false
+      - name: Ensure PyYAML
+        run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --user --break-system-packages pyyaml==6.0.2
+      - name: Run checks
+        env:
+          REQUIRE: ${{ inputs.require }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # The shared checkout is not part of the repository under test.
+          echo ".kgbsd-checks/" >> .git/info/exclude
+          args=(--require $REQUIRE)
+          if [ -n "$BASE_SHA" ]; then args+=(--base "$BASE_SHA"); fi
+          python3 .kgbsd-checks/scripts/repo_checks.py "${args[@]}"

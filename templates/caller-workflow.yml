@@ -1,0 +1,16 @@
+# Copy to .github/workflows/checks.yml in a KGBSD-IT repository and adjust `require`.
+name: checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    uses: KGBSD-IT/.github/.github/workflows/repo-checks.yml@main
+    with:
+      require: README.md AGENTS.md CLAUDE.md

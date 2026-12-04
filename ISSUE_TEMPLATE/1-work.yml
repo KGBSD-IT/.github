@@ -1,0 +1,32 @@
+name: Work item
+description: A bounded change, task, verification or maintenance item.
+title: "Work: "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What problem are we solving, or what outcome do we want?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Observable acceptance criteria. Concrete enough that someone else can check them.
+    validations:
+      required: true
+  - type: textarea
+    id: approval
+    attributes:
+      label: Live changes and approval
+      description: Systems this will change, if any, and who must approve before it happens.
+    validations:
+      required: false
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Issues, PRs, decisions or documents.
+    validations:
+      required: false
