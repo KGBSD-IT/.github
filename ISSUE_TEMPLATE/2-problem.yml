@@ -1,0 +1,38 @@
+name: Problem or finding
+description: Something is broken, wrong or weaker than it should be, including security findings.
+title: "Problem: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe weaknesses factually. Do not include credentials, personal records or step-by-step exploitation detail.
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed
+      description: What was seen, where and when.
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Evidence status
+      options:
+        - Verified (checked directly)
+        - Reported (stated, not checked)
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Commands, report paths or links. Summarize large output.
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+    validations:
+      required: false

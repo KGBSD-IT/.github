@@ -1,0 +1,46 @@
+name: Blocked - owner decision or action
+description: An agent or contributor stopped because the next step needs the owner.
+title: "Blocked: "
+labels: ["needs-owner"]
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed
+      description: Where the work stopped and what state things are in now.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it needs the owner
+      description: Approval, credentials, physical access, a live or destructive change, or a judgement call.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+    validations:
+      required: false
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its consequences.
+    validations:
+      required: true
+  - type: textarea
+    id: recommended
+    attributes:
+      label: Recommended
+      description: The recommended option and the exact owner steps (commands, screens), with nothing secret in them.
+    validations:
+      required: true
+  - type: textarea
+    id: prepared
+    attributes:
+      label: Already prepared
+      description: Work done around the blocked step (branches, PRs, files) so the owner only does the step itself.
+    validations:
+      required: false
