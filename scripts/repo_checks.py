@@ -12,6 +12,8 @@ Checks:
   json/yaml  tracked .json/.yml/.yaml files parse
   shell      tracked .sh files pass `bash -n`
   secrets    no high-confidence credential patterns in tracked text files
+  inventory  if inventory/hosts.yaml exists: entries have the required fields
+             and allowed values, and names are unique
   authors    with --base: commits in BASE..HEAD are not authored with an
              assistant vendor address (agents commit as the account owner)
 
@@ -129,6 +131,40 @@ def check_secrets(root: Path, names: list[str]) -> list[str]:
     return errors
 
 
+INVENTORY_FIELDS = ("name", "role", "kind", "platform", "address", "owner_repo", "page", "status", "verified")
+INVENTORY_VALUES = {"kind": {"physical", "vm"}, "status": {"active", "planned", "retired"}}
+
+
+def check_inventory(root: Path) -> list[str]:
+    path = root / "inventory" / "hosts.yaml"
+    if not path.exists():
+        return []
+    if yaml is None:
+        return ["inventory: PyYAML is required to check inventory/hosts.yaml"]
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:  # noqa: BLE001
+        return [f"inventory: cannot parse: {str(exc).splitlines()[0]}"]
+    errors, seen = [], set()
+    for i, host in enumerate(data.get("hosts") or []):
+        label = host.get("name", f"entry {i + 1}") if isinstance(host, dict) else f"entry {i + 1}"
+        if not isinstance(host, dict):
+            errors.append(f"inventory: {label}: not a mapping")
+            continue
+        for field in INVENTORY_FIELDS:
+            if field not in host:
+                errors.append(f"inventory: {label}: missing field {field}")
+        for field, allowed in INVENTORY_VALUES.items():
+            if field in host and host[field] not in allowed:
+                errors.append(f"inventory: {label}: {field} must be one of {sorted(allowed)}")
+        if label in seen:
+            errors.append(f"inventory: duplicate host {label}")
+        seen.add(label)
+    if not data.get("hosts"):
+        errors.append("inventory: no hosts listed")
+    return errors
+
+
 def check_authors(root: Path, base: str) -> list[str]:
     try:
         out = subprocess.check_output(
@@ -158,6 +194,7 @@ def main() -> int:
         "json/yaml": check_structured(root, names),
         "shell": check_shell(root, names),
         "secrets": check_secrets(root, names),
+        "inventory": check_inventory(root),
     }
     if args.base:
         sections["authors"] = check_authors(root, args.base)
